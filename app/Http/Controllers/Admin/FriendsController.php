@@ -2,124 +2,76 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\User;
-use Hootlex\Friendships\Models\Friendship;
-use Illuminate\Http\Request;
-
-use App\Http\Requests;
+use App\Enums\FriendshipStatus;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\App;
+use App\Models\Friendship;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class FriendsController extends Controller
 {
-    public function __construct(){
+    public function __construct()
+    {
         $this->middleware('auth');
     }
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function index()
     {
-        $friendships = Auth::user()->getAllFriendships();
-        $users = array();
-        foreach($friendships as $friendship)
-        {
-            if(Auth::user()->id == $friendship->sender_id)
-                $users[] = User::findOrFail($friendship->recipient_id);
-            else
-                $users[] = User::findOrFail($friendship->sender_id);
-        }
+        $me = Auth::user();
+
+        $users = $me->getAllFriendships()
+            ->map(fn (Friendship $friendship) => $me->id === $friendship->sender_id
+                ? $friendship->recipient_id
+                : $friendship->sender_id)
+            ->unique()
+            ->map(fn (int $id) => User::find($id))
+            ->filter()
+            ->values();
+
         return view('admin.friends.index', compact('users'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create($id)
+    /** Send a friend request to user $id (GET, kept from the original routes). */
+    public function create(int $id)
     {
-        $user = User::findOrFail((int)$id);
+        $user = User::findOrFail($id);
+        abort_if($user->is(Auth::user()), 422, 'You cannot befriend yourself.');
+
         Auth::user()->befriend($user);
+
         return redirect()->route('admin.friends.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id, $status)
+    public function update(int $id, int $status)
     {
         $friendship = Friendship::findOrFail($id);
-        if(Auth::user()->id == $friendship->sender_id)
-            $user = User::findOrFail($friendship->recipient_id);
-        else
-            $user = User::findOrFail($friendship->sender_id);
+        $me = Auth::user();
+        abort_unless($this->involves($friendship, $me), 403);
 
-        if($status == \Hootlex\Friendships\Status::BLOCKED)
-        {
-            Auth::user()->blockFriend($user);
-        }
-        elseif($status == \Hootlex\Friendships\Status::ACCEPTED)
-        {
-            Auth::user()->acceptFriendRequest($user);
-        }
-        elseif($status == \Hootlex\Friendships\Status::DENIED)
-        {
-            Auth::user()->denyFriendRequest($user);
-        }
+        $user = User::findOrFail($me->id === $friendship->sender_id ? $friendship->recipient_id : $friendship->sender_id);
+
+        match (FriendshipStatus::tryFrom($status)) {
+            FriendshipStatus::Blocked => $me->blockFriend($user),
+            FriendshipStatus::Accepted => $me->acceptFriendRequest($user),
+            FriendshipStatus::Denied => $me->denyFriendRequest($user),
+            default => null,
+        };
+
         return redirect()->route('admin.friends.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    public function destroy(int $id)
     {
-        $friend = Friendship::findOrFail($id);
-        $friend->delete();
+        $friendship = Friendship::findOrFail($id);
+        abort_unless($this->involves($friendship, Auth::user()), 403);
+
+        $friendship->delete();
+
         return redirect()->route('admin.friends.index');
+    }
+
+    private function involves(Friendship $friendship, User $user): bool
+    {
+        return in_array($user->id, [$friendship->sender_id, $friendship->recipient_id], true);
     }
 }

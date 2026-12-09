@@ -1,52 +1,47 @@
+@php
+    $me = Auth::user();
+    $friendship = $me->getFriendship($user);
+@endphp
 <div>
-        @if(Auth::user()->isFriendWith($user))
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="row">
-                        <div class="col-md-2">
-                            {{ Form::open(['route' => ['admin.friends.destroy', Auth::user()->getFriendShip($user)->id], 'method' => 'delete']) }}
-                                {{ Form::submit('Unfriend', ['class' => 'btn btn-warning btn-xs']) }}
-                            {{ Form::close() }}
-                        </div>
-                        {{-- <div class="col-md-5">
-                            {{ Form::open(['route' => ['admin.friends.update', Auth::user()->getFriendShip($user), \Hootlex\Friendships\Status::BLOCKED], 'method' => 'put']) }}
-                                {{ Form::submit('Block Friend', ['class' => 'btn btn-danger btn-xs']) }}
-                            {{ Form::close() }}
-                        </div>--}}
+    @if($me->isFriendWith($user))
+        <div class="row">
+            <div class="col-md-4">
+                <div class="row">
+                    <div class="col-md-2">
+                        <form method="POST" action="{{ route('admin.friends.destroy', $friendship->id) }}">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-warning btn-xs">Unfriend</button>
+                        </form>
                     </div>
                 </div>
             </div>
-        @elseif(Auth::user()->hasFriendRequestFrom($user))
+        </div>
+    @elseif($me->hasFriendRequestFrom($user))
         <div class="row">
             <div class="col-md-7">
                 <div class="row">
                     <div class="col-md-2">
-                        {{ Form::open(['route' => ['admin.friends.update', Auth::user()->getFriendShip($user), \Hootlex\Friendships\Status::ACCEPTED], 'method' => 'put']) }}
-                            {{ Form::submit('Accept Friend Request', ['class' => 'btn btn-primary btn-xs']) }}
-                        {{ Form::close() }}
+                        <form method="POST" action="{{ route('admin.friends.update', [$friendship->id, \App\Enums\FriendshipStatus::Accepted->value]) }}">
+                            @csrf @method('PUT')
+                            <button type="submit" class="btn btn-primary btn-xs">Accept Friend Request</button>
+                        </form>
                     </div>
-
-                    {{--<div class="col-md-2">
-                        {{ Form::open(['route' => ['admin.friends.update', Auth::user()->getFriendShip($user), \Hootlex\Friendships\Status::DENIED], 'method' => 'put']) }}
-                            {{ Form::submit('Deny Friend', ['class' => 'btn btn-danger btn-xs']) }}
-                        {{ Form::close() }}
-                    </div>--}}
                 </div>
             </div>
         </div>
-        @elseif($user->hasFriendRequestFrom(Auth::user()))
-            {{ Form::open(['route' => ['admin.friends.destroy', Auth::user()->getFriendShip($user)->id], 'method' => 'delete']) }}
-                {{ Form::submit('Unrequest', ['class' => 'btn btn-warning btn-xs']) }}
-            {{ Form::close() }}
-        @elseif($user->hasBlocked(Auth::user()))
-        @elseif(Auth::user()->hasBlocked($user))
-            {{ Form::open(['route' => ['admin.friends.destroy', Auth::user()->getFriendShip($user)->id], 'method' => 'delete']) }}
-                {{ Form::submit('Unblock', ['class' => 'btn btn-warning btn-xs']) }}
-            {{ Form::close() }}
-        @else
-            {{ Form::open(['route' => ['admin.friends.create', $user->id], 'method' => 'get']) }}
-                {{ Form::submit('Friend Demand', ['class' => 'btn btn-primary btn-xs']) }}
-            {{ Form::close() }}
-        @endif
+    @elseif($user->hasFriendRequestFrom($me))
+        <form method="POST" action="{{ route('admin.friends.destroy', $friendship->id) }}">
+            @csrf @method('DELETE')
+            <button type="submit" class="btn btn-warning btn-xs">Unrequest</button>
+        </form>
+    @elseif($user->hasBlocked($me))
+        {{-- blocked by the other user: no action available --}}
+    @elseif($me->hasBlocked($user))
+        <form method="POST" action="{{ route('admin.friends.destroy', $friendship->id) }}">
+            @csrf @method('DELETE')
+            <button type="submit" class="btn btn-warning btn-xs">Unblock</button>
+        </form>
+    @else
+        <a class="btn btn-primary btn-xs" href="{{ route('admin.friends.create', $user->id) }}" role="button">Friend Demand</a>
+    @endif
 </div>
-

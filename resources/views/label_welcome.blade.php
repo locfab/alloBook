@@ -16,7 +16,7 @@
             </small>
         </h3>
     @if($book->urlImage)
-        <img src={{ $book->urlImage }} height="100" width="70" alt="Logo">
+        <img src="{{ $book->urlImage }}" height="100" width="70" alt="Logo">
     @endif
 
     @if($book->author)

@@ -10,20 +10,23 @@
             <p class="text-capitalize"> {{$book->author->name}} </p>
         @endif
 
-    {!! Form::open(['method' => 'put', 'url' => action('Admin\ReviewsController@update', $review)]) !!}
+    <form method="POST" action="{{ route('admin.reviews.update', $review) }}">
+    @csrf
+    @method('PUT')
 
     @include('errors')
           <div class="form-group"> 
             <label for="comment">Comment</label> 
-            <textarea class="form-control" id='comment' name='comment' placeholder="comment">{{ $review->comment }}</textarea>
+            <textarea class="form-control" id='comment' name='comment' placeholder="comment">{{ old('comment', $review->comment) }}</textarea>
         </div>
 
             <div class="form-group"> 
             <div> 
                 <button type="submit" class="btn btn-primary">Save</button>
             </div> 
-        </div>  
+        </div>
+</form>  
     </div>  
-{!! Form::close() !!}
+
 
   @endsection
