@@ -9,7 +9,8 @@
                 <h1>Add author</h1>
                 <div class="row">
                     <div class="col-lg-12">
-                        {!! Form::open(['method' => 'posts', 'url' => action('AuthorsController@store')]) !!}
+                        <form method="POST" action="{{ route('authors.store') }}">
+                        @csrf
                         @include('errors')
 
 
@@ -25,7 +26,7 @@
 
                           <div class="form-group{{ $errors->has('resume') ? ' has-error' : '' }}"> 
                             <label for="Resume">Resume</label> 
-                            <textarea class="form-control" id='resume' name='resume' placeholder="Resume">{{ old('resume') }} </textarea>
+                            <textarea class="form-control" id='resume' name='resume' placeholder="Resume">{{ old('resume') }}</textarea>
                             @if ($errors->has('resume'))
                                 <span class="help-block">
                                     <strong>{{ $errors->first('resume') }}</strong>
@@ -45,7 +46,7 @@
 
                         <div class="form-group{{ $errors->has('urlImage') ? ' has-error' : '' }}"> 
                             <label for="urlImage">Url Picture</label> 
-                            <input class="form-control" id='urlImage' name='urlImage' value="{{ old('urlImage') }}" placeholder="http://..."></input>
+                            <input class="form-control" id='urlImage' name='urlImage' value="{{ old('urlImage') }}" placeholder="http://...">
                             @if ($errors->has('urlImage'))
                                 <span class="help-block">
                                         <strong>{{ $errors->first('urlImage') }}</strong>
@@ -58,7 +59,7 @@
                                 <button type="submit" class="btn btn-primary">Add author</button>
                             </div> 
                         </div>  
-                        {!! Form::close() !!}
+                        </form>
                     </div>  
                 </div>  
             </div>  

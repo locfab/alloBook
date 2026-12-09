@@ -9,7 +9,8 @@
                 <h1>Add book</h1>
                 <div class="row">
                     <div class="col-lg-12">
-                        {!! Form::open(['method' => 'posts', 'url' => action('BooksController@store')]) !!}
+                        <form method="POST" action="{{ route('books.store') }}">
+                            @csrf
                             @include('errors')
                               <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}"> 
                                 <label for="title">Title</label> 
@@ -22,19 +23,27 @@
                             </div>
 
                             <div class="form-group">
-                                {!! Form::label('author_id', 'Author') !!}
-                                {!! Form::select('author_id', $authors, null, ['class'=>'form-control', 'data-live-search' => 'true' ]) !!}
+                                <label for="author_id">Author</label>
+                                <select class="form-control" id="author_id" name="author_id" data-live-search="true">
+                                    @foreach($authors as $id => $name)
+                                        <option value="{{ $id }}" @selected(old('author_id') == $id)>{{ $name }}</option>
+                                    @endforeach
+                                </select>
                                 <a href="{{route('authors.create')}}"> <button type="button" class="btn btn-primary btn-xs">Add author</button> </a>
                             </div>
 
                             <div class="form-group">
-                                {!! Form::label('category_id', 'Category') !!}
-                                {!! Form::select('category_id', $categories, null, ['class'=>'form-control', 'data-live-search' => 'true' ]) !!}
+                                <label for="category_id">Category</label>
+                                <select class="form-control" id="category_id" name="category_id" data-live-search="true">
+                                    @foreach($categories as $id => $name)
+                                        <option value="{{ $id }}" @selected(old('category_id') == $id)>{{ $name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
 
                               <div class="form-group{{ $errors->has('synopsis') ? ' has-error' : '' }}"> 
                                 <label for="synopsis">Synopsis</label> 
-                                <textarea class="form-control" id='synopsis' name='synopsis' value="{{ old('synopsis') }}" placeholder="synopsis"></textarea>
+                                <textarea class="form-control" id='synopsis' name='synopsis' placeholder="synopsis">{{ old('synopsis') }}</textarea>
                                 @if ($errors->has('synopsis'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('synopsis') }}</strong>
@@ -54,7 +63,7 @@
 
                             <div class="form-group{{ $errors->has('urlImage') ? ' has-error' : '' }}"> 
                                 <label for="urlImage">Url Picture</label> 
-                                <input class="form-control" id='urlImage' name='urlImage' value="{{ old('urlImage') }}" placeholder="http://..."></input>
+                                <input class="form-control" id='urlImage' name='urlImage' value="{{ old('urlImage') }}" placeholder="http://...">
                                 @if ($errors->has('urlImage'))
                                     <span class="help-block">
                                         <strong>{{ $errors->first('urlImage') }}</strong>
@@ -67,7 +76,7 @@
                                     <button type="submit" class="btn btn-primary">Add Book</button>
                                 </div> 
                             </div>  
-                        {!! Form::close() !!}
+                        </form>
                     </div>  
                 </div>  
             </div>  

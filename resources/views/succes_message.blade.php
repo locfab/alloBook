@@ -1,5 +1,5 @@
 @if(session()->has('message'))
     <div class="alert alert-success">
-        <strong>Success!</strong> {{ Session::get('message') }}.
+        <strong>Success!</strong> {{ session('message') }}.
     </div>
 @endif

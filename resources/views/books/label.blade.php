@@ -17,7 +17,7 @@
     <div class="row">
         <div class="col-md-4">
             @if($book->urlImage)
-                <img src={{ $book->urlImage }} style: height="220" width="155" alt="Logo" id="image">
+                <img src="{{ $book->urlImage }}" height="220" width="155" alt="Logo" id="image">
             @endif
         </div>
         <div class="col-md-8" id="toctoc">
@@ -26,7 +26,7 @@
                     @if($book->author)
                          <p class="text-capitalize"> Author:  <a href="{{route("authors.show", $book->author->id)}}"> {{$book->author->name}} </a></p>
                     @endif
-                    @if($book->category->category)
+                    @if($book->category?->category)
                         <p class="text-capitalize"> category : {{$book->category->category}} </p>
                     @endif
                         Synopsis : <p class="element"> {{ $book->synopsis }}</p>

@@ -10,22 +10,29 @@
             <p class="text-capitalize"> {{$book->author->name}}</p>
         @endif
 
-        {!! Form::open(['method' => 'put', 'url' => action('Admin\MarksController@update', $mark)]) !!}
+        <form method="POST" action="{{ route('admin.marks.update', $mark) }}">
+        @csrf
+        @method('PUT')
 
         @include('errors')
 
         <div class="form-group">
-            {!! Form::label('mark', 'Mark') !!}
-            {!! Form::select('mark', $options, $mark->mark, ['class'=>'form-control']) !!}
+            <label for="mark">Mark</label>
+            <select class="form-control" id="mark" name="mark">
+                @foreach($options as $value => $label)
+                    <option value="{{ $value }}" @selected(old('mark', $mark->mark) == $value)>{{ $label }}</option>
+                @endforeach
+            </select>
         </div>
 
             <div class="form-group"> 
             <div class="col-md-6 col-md-offset-4"> 
                 <button type="submit" class="btn btn-default">Save</button>
             </div> 
-        </div>  
+        </div>
+    </form>  
     </div>  
 
-    {!! Form::close() !!}
+
 
       @endsection
